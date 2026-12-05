@@ -1,0 +1,5 @@
+# Build arguments for the Home Assistant Supervisor build of this add-on.
+# The add-on clones this repository at RING_MQTT_REF and builds ring-mqtt from it.
+args:
+  RING_MQTT_REPO: https://github.com/isibizi/ring-mqtt
+  RING_MQTT_REF: main
