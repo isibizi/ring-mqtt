@@ -1,3 +1,11 @@
+## Unreleased
+**Bugs Fixed**
+ - Doorbell dings, motion and intercom ding events no longer reached MQTT/Home Assistant since the end of October 2026, because `@eneris/push-receiver` 4.3.1 can no longer decrypt Ring's push notifications. The package is now forced to 4.4.0 via an npm `overrides` entry (same fix as iobroker-community-adapters/ioBroker.ring#1056).
+ - ring-mqtt now logs the installed `@eneris/push-receiver` version on startup and shows a clear warning if it is too old, and the first push decryption failure is reported once instead of being silently suppressed.
+
+**Dependency Updates**
+ - @eneris/push-receiver 4.4.0 (override)
+
 ## v5.9.3
 **Bugs Fixed**
  - Updated ring-client-api with patched push-receiver package to address push messages failing decryption with ERR_CRYPTO_ECDH_INVALID_PUBLIC_KEY message, potentially leading to missed motion/ding events for cameras/doorbells/intercoms.

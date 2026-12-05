@@ -21,6 +21,9 @@
     "werift": "^0.22.9",
     "write-file-atomic": "^7.0.1"
   },
+  "overrides": {
+    "@eneris/push-receiver": "4.4.0"
+  },
   "devDependencies": {
     "@eslint/js": "^9.39.1",
     "eslint": "^9.39.1",
