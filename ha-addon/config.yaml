@@ -3,7 +3,7 @@
 # image is built locally by Home Assistant from this repository (no "image:" key),
 # so it contains the fixes from this fork, e.g. the ding/motion push fix.
 name: Ring-MQTT (Fork mit Ding-Fix)
-version: 5.9.3-dingfix.1
+version: 5.9.3-dingfix.2
 slug: ring_mqtt_fork
 description: Ring-Geräte per MQTT und RTSP in Home Assistant einbinden (Fork mit Fix für fehlende Ding-/Bewegungs-Events)
 startup: application

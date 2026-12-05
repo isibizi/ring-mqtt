@@ -1,4 +1,5 @@
 import RingPolledDevice from './base-polled-device.js'
+import { PushNotificationAction } from '@tsightler/ring-client-api'
 
 export default class Lock extends RingPolledDevice {
     constructor(deviceInfo) {
@@ -43,6 +44,43 @@ export default class Lock extends RingPolledDevice {
         this.device.onDing.subscribe(() => {
             this.processDing()
         })
+
+        this.watchPushNotifications()
+
+        // Always (re-)subscribe to ding events on startup. ring-client-api only does this
+        // when Ring reports the intercom as not subscribed, which can be stale.
+        this.device.subscribeToDingEvents()
+            .then(() => this.debug('Subscribed to intercom ding events'))
+            .catch((error) => {
+                this.debug('Failed to subscribe to intercom ding events')
+                this.debug(error?.message || error)
+            })
+    }
+
+    // Log every push notification for this intercom and detect dings even if Ring
+    // changes the notification category ring-client-api expects for intercom dings.
+    watchPushNotifications() {
+        const processPushNotification = this.device.processPushNotification.bind(this.device)
+        this.device.processPushNotification = (notification) => {
+            const category = notification?.android_config?.category
+            const action = notification?.data?.gcmData?.action
+            const subtype = notification?.data?.event?.ding?.subtype
+            this.debug(`Received push notification: ${category || action || 'unknown'}${subtype ? ` (${subtype})` : ''}`)
+
+            processPushNotification(notification)
+
+            if (category && category !== PushNotificationAction.IntercomDing && this.isDingNotification(category, subtype)) {
+                this.debug(`Treating push notification ${category} as intercom ding`)
+                this.processDing()
+            }
+        }
+    }
+
+    isDingNotification(category, subtype) {
+        if (category === PushNotificationAction.IntercomUnlock || /unlock|motion/i.test(category)) {
+            return false
+        }
+        return subtype === 'ding' || /intercom|ding/i.test(category)
     }
 
     async initAttributeEntities() {
