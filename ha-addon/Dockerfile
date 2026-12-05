@@ -8,7 +8,12 @@
 FROM alpine:3.22 AS source
 ARG RING_MQTT_REPO=https://github.com/isibizi/ring-mqtt
 ARG RING_MQTT_REF=main
-RUN apk add --no-cache git && \
+# BUILD_VERSION is set by the Home Assistant Supervisor to the add-on version.
+# Using it in this step invalidates the Docker build cache on every version bump,
+# otherwise an update would reuse the previously cloned (old) source code.
+ARG BUILD_VERSION=dev
+RUN echo "Building ring-mqtt add-on ${BUILD_VERSION} from ${RING_MQTT_REPO}@${RING_MQTT_REF}" && \
+    apk add --no-cache git && \
     git clone --depth 1 --branch "${RING_MQTT_REF}" "${RING_MQTT_REPO}" /src && \
     rm -rf /src/.git /src/ha-addon
 
@@ -78,6 +83,7 @@ EXPOSE 8554/tcp
 EXPOSE 55123/tcp
 
 ARG BUILD_VERSION
+ENV RING_MQTT_ADDON_VERSION=${BUILD_VERSION}
 LABEL \
     io.hass.name="Ring-MQTT (Fork mit Ding-Fix)" \
     io.hass.description="Ring devices via MQTT/RTSP, fork with ding/motion push fix" \
